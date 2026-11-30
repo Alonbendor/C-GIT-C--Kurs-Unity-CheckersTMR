@@ -16,6 +16,8 @@ namespace Checkers.Installers
         [SerializeField] private BoardView boardView;
         [SerializeField] private PieceView piecePrefab;
         [SerializeField] private HighlightView highlightView;
+        [SerializeField] private CapturedPileView capturedPileView;
+        [SerializeField] private ScoreView scoreView;
 
         public override void InstallBindings()
         {
@@ -69,6 +71,8 @@ namespace Checkers.Installers
             Container.BindInterfacesAndSelfTo<PieceSpawner>().AsSingle();
             Container.Bind<MoveAnimator>().AsSingle();
             Container.Bind<HighlightView>().FromInstance(highlightView).AsSingle();
+            Container.Bind<CapturedPileView>().FromInstance(capturedPileView).AsSingle();
+            Container.Bind<ScoreView>().FromInstance(scoreView).AsSingle();
         }
 
         private void InstallInput()
@@ -80,6 +84,7 @@ namespace Checkers.Installers
         private void InstallPresenters()
         {
             Container.Bind<BoardAnimationPresenter>().AsSingle();
+            Container.BindInterfacesAndSelfTo<ScorePresenter>().AsSingle();
             Container.BindInterfacesAndSelfTo<TurnPresenter>().AsSingle();
         }
     }

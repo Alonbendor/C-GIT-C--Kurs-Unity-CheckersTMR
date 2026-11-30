@@ -5,7 +5,8 @@
         "Zenject",
         "Unity.InputSystem",
         "UniTask",
-        "LeanTween"
+        "LeanTween",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

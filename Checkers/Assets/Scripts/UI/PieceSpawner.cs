@@ -62,13 +62,6 @@ namespace Checkers.UI
             _views[position] = view;
         }
 
-        // A captured piece goes back to the pool.
-        public void Release(Position position)
-        {
-            _pool.Release(_views[position]);
-            _views.Remove(position);
-        }
-
         private PieceView CreateView()
         {
             PieceView view = _factory.Create();
