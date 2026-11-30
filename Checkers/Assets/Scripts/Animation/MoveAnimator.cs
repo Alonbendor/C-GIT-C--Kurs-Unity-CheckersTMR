@@ -11,6 +11,7 @@ namespace Checkers.Animation
         private const float SlideSeconds = 0.25f;
         private const float JumpSeconds = 0.35f;
         private const float JumpHeight = 0.15f;   // how high the arc goes above the board
+        private const float FlySeconds = 0.4f;
 
         // Slides (plain step) or jumps (capture) from point to point. The task finishes when the last point is reached.
         public async UniTask Play(PieceView piece, IReadOnlyList<Vector3> points, bool jump)
@@ -26,6 +27,16 @@ namespace Checkers.Animation
                     await SlideTo(piece, point);
                 }
             }
+        }
+
+        // A captured piece flies to its spot on the pile (used only for that).
+        public UniTask FlyToPile(PieceView piece, Vector3 target)
+        {
+            var arrived = new UniTaskCompletionSource();
+            LeanTween.move(piece.gameObject, target, FlySeconds)
+                .setEaseInOutQuad()
+                .setOnComplete(() => arrived.TrySetResult());
+            return arrived.Task;
         }
 
         // A plain step: the piece slides in a straight line.
