@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Checkers.Models;
 using Checkers.Rules;
@@ -9,33 +8,25 @@ using Zenject;
 namespace Checkers.UI
 {
     // Creates the 24 piece views through a pool and puts them on their start squares.
-    public class PieceSpawner : IInitializable, IDisposable
+    public class PieceSpawner : IInitializable
     {
         private readonly BoardReader _board;
         private readonly BoardView _boardView;
         private readonly PieceViewFactory _factory;
-        private readonly MoveApplier _moveApplier;
         private readonly ObjectPool<PieceView> _pool;
         private readonly Dictionary<Position, PieceView> _views = new Dictionary<Position, PieceView>();
 
-        public PieceSpawner(BoardReader board, BoardView boardView, PieceViewFactory factory, MoveApplier moveApplier)
+        public PieceSpawner(BoardReader board, BoardView boardView, PieceViewFactory factory)
         {
             _board = board;
             _boardView = boardView;
             _factory = factory;
-            _moveApplier = moveApplier;
             _pool = new ObjectPool<PieceView>(CreateView, OnGet, OnRelease);
         }
 
         public void Initialize()
         {
             SpawnAll();
-            _moveApplier.MoveApplied += OnMoveApplied;
-        }
-
-        public void Dispose()
-        {
-            _moveApplier.MoveApplied -= OnMoveApplied;
         }
 
         public void SpawnAll()
@@ -58,21 +49,24 @@ namespace Checkers.UI
             _views.Clear();
         }
 
-        // The rules applied a move: the piece goes to its new square, captured pieces go back to the pool.
-        private void OnMoveApplied(Move move)
+        // BoardAnimationPresenter takes a piece off its square, lets it travel, and puts it on the new square.
+        public PieceView Take(Position position)
         {
-            PieceView view = _views[move.From];
-            _views.Remove(move.From);
+            PieceView view = _views[position];
+            _views.Remove(position);
+            return view;
+        }
 
-            foreach (Position captured in move.Captured)
-            {
-                _pool.Release(_views[captured]);
-                _views.Remove(captured);
-            }
+        public void Put(Position position, PieceView view)
+        {
+            _views[position] = view;
+        }
 
-            view.MoveTo(_boardView.ToWorld(move.To));
-            view.SetKing(_board.GetPiece(move.To).IsKing);
-            _views[move.To] = view;
+        // A captured piece goes back to the pool.
+        public void Release(Position position)
+        {
+            _pool.Release(_views[position]);
+            _views.Remove(position);
         }
 
         private PieceView CreateView()

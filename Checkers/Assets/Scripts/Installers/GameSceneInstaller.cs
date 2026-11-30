@@ -1,3 +1,4 @@
+using Checkers.Animation;
 using Checkers.Controls;
 using Checkers.Models;
 using Checkers.Presenter;
@@ -66,6 +67,7 @@ namespace Checkers.Installers
             Container.Bind<BoardView>().FromInstance(boardView).AsSingle();
             Container.BindFactory<PieceView, PieceViewFactory>().FromComponentInNewPrefab(piecePrefab);
             Container.BindInterfacesAndSelfTo<PieceSpawner>().AsSingle();
+            Container.Bind<MoveAnimator>().AsSingle();
             Container.Bind<HighlightView>().FromInstance(highlightView).AsSingle();
         }
 
@@ -77,6 +79,7 @@ namespace Checkers.Installers
 
         private void InstallPresenters()
         {
+            Container.Bind<BoardAnimationPresenter>().AsSingle();
             Container.BindInterfacesAndSelfTo<TurnPresenter>().AsSingle();
         }
     }

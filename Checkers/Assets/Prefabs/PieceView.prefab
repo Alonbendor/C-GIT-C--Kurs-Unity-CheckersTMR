@@ -198,3 +198,6 @@ MonoBehaviour:
   crown: {fileID: 2236395415445058590}
   whiteColor: {r: 0.95, g: 0.95, b: 0.95, a: 1}
   blackColor: {r: 1, g: 0.042452812, b: 0.042452812, a: 1}
+  slideSeconds: 0.35
+  jumpSeconds: 0.35
+  jumpHeight: 0.2
