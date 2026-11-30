@@ -22,11 +22,5 @@ namespace Checkers.UI
         {
             crown.SetActive(isKing);
         }
-
-        // Instant move, no animation (used until the animator takes over).
-        public void MoveTo(Vector3 worldPosition)
-        {
-            transform.position = worldPosition;
-        }
     }
 }
