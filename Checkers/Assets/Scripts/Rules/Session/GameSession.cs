@@ -45,6 +45,19 @@ namespace Checkers.Rules
             return _players.GetByColor(color).Resigned;
         }
 
+        // A new game with the same names: scores, resign flags and the result start again.
+        public void Reset()
+        {
+            foreach (PlayerColor color in new[] { PlayerColor.White, PlayerColor.Black })
+            {
+                Player player = _players.GetByColor(color);
+                player.Score = 0;
+                player.Resigned = false;
+            }
+
+            _result = GameStatus.Playing;
+        }
+
         public void SetResult(GameStatus result)
         {
             _result = result;

@@ -1,10 +1,10 @@
 using System;
 using Checkers.Controls;
+using Checkers.Flow;
 using Checkers.Models;
 using Checkers.Rules;
 using Checkers.UI;
 using Cysharp.Threading.Tasks;
-using UnityEngine;
 using Zenject;
 
 namespace Checkers.Presenter
@@ -18,7 +18,7 @@ namespace Checkers.Presenter
         private readonly MoveSelector _selector;
         private readonly MoveApplier _moveApplier;
         private readonly GameStateService _gameState;
-        private readonly GameSession _session;
+        private readonly GameFlow _gameFlow;
         private readonly BoardAnimationPresenter _boardAnimation;
 
         private bool _gameOver;
@@ -30,7 +30,7 @@ namespace Checkers.Presenter
             MoveSelector selector,
             MoveApplier moveApplier,
             GameStateService gameState,
-            GameSession session,
+            GameFlow gameFlow,
             BoardAnimationPresenter boardAnimation)
         {
             _boardInput = boardInput;
@@ -38,7 +38,7 @@ namespace Checkers.Presenter
             _selector = selector;
             _moveApplier = moveApplier;
             _gameState = gameState;
-            _session = session;
+            _gameFlow = gameFlow;
             _boardAnimation = boardAnimation;
         }
 
@@ -109,9 +109,8 @@ namespace Checkers.Presenter
             if (status != GameStatus.Playing)
             {
                 _gameOver = true;
-                _session.SetResult(status);
                 _highlight.Clear();
-                Debug.Log($"Game over: {status}");
+                _gameFlow.EndGame(status).Forget();
                 return;
             }
 
