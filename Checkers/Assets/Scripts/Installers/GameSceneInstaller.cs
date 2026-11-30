@@ -1,4 +1,6 @@
+using Checkers.Controls;
 using Checkers.Models;
+using Checkers.Presenter;
 using Checkers.Rules;
 using Checkers.UI;
 using UnityEngine;
@@ -12,6 +14,7 @@ namespace Checkers.Installers
     {
         [SerializeField] private BoardView boardView;
         [SerializeField] private PieceView piecePrefab;
+        [SerializeField] private HighlightView highlightView;
 
         public override void InstallBindings()
         {
@@ -20,6 +23,8 @@ namespace Checkers.Installers
             InstallMoveApplying();
             InstallEndRules();
             InstallViews();
+            InstallInput();
+            InstallPresenters();
         }
 
         private void InstallModels()
@@ -60,6 +65,17 @@ namespace Checkers.Installers
             Container.Bind<BoardView>().FromInstance(boardView).AsSingle();
             Container.BindFactory<PieceView, PieceViewFactory>().FromComponentInNewPrefab(piecePrefab);
             Container.BindInterfacesAndSelfTo<PieceSpawner>().AsSingle();
+            Container.Bind<HighlightView>().FromInstance(highlightView).AsSingle();
+        }
+
+        private void InstallInput()
+        {
+            Container.BindInterfacesAndSelfTo<InputReader>().AsSingle();
+        }
+
+        private void InstallPresenters()
+        {
+            Container.BindInterfacesAndSelfTo<TurnPresenter>().AsSingle();
         }
     }
 }

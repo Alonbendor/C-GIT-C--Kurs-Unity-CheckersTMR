@@ -2,7 +2,8 @@
     "name": "Checkers",
     "rootNamespace": "Checkers",
     "references": [
-        "Zenject"
+        "Zenject",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

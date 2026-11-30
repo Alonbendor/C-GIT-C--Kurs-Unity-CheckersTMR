@@ -105,4 +105,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Checkers::Checkers.UI.PieceView
   pieceRenderer: {fileID: 6447199685934799701}
   whiteColor: {r: 0.95, g: 0.95, b: 0.95, a: 1}
-  blackColor: {r: 0.12, g: 0.12, b: 0.12, a: 1}
+  blackColor: {r: 1, g: 0.042452812, b: 0.042452812, a: 1}
