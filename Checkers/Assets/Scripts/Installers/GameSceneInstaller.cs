@@ -1,5 +1,7 @@
 using Checkers.Models;
 using Checkers.Rules;
+using Checkers.UI;
+using UnityEngine;
 using Zenject;
 
 namespace Checkers.Installers
@@ -8,12 +10,16 @@ namespace Checkers.Installers
     // so reloading the scene is a new game.
     public class GameSceneInstaller : MonoInstaller
     {
+        [SerializeField] private BoardView boardView;
+        [SerializeField] private PieceView piecePrefab;
+
         public override void InstallBindings()
         {
             InstallModels();
             InstallMoveFinding();
             InstallMoveApplying();
             InstallEndRules();
+            InstallViews();
         }
 
         private void InstallModels()
@@ -47,6 +53,13 @@ namespace Checkers.Installers
             Container.Bind<IEndRule>().To<NoPiecesRule>().AsSingle();
             Container.Bind<IEndRule>().To<NoMovesRule>().AsSingle();
             Container.Bind<GameStateService>().AsSingle();
+        }
+
+        private void InstallViews()
+        {
+            Container.Bind<BoardView>().FromInstance(boardView).AsSingle();
+            Container.BindFactory<PieceView, PieceViewFactory>().FromComponentInNewPrefab(piecePrefab);
+            Container.BindInterfacesAndSelfTo<PieceSpawner>().AsSingle();
         }
     }
 }

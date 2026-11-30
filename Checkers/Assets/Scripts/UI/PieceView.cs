@@ -1,0 +1,19 @@
+using Checkers.Models;
+using UnityEngine;
+
+namespace Checkers.UI
+{
+    // Dumb view of one piece: it only knows how to look and where to stand.
+    public class PieceView : MonoBehaviour
+    {
+        [SerializeField] private Renderer pieceRenderer;
+        [SerializeField] private Color whiteColor = new Color(0.95f, 0.95f, 0.95f);
+        [SerializeField] private Color blackColor = new Color(0.12f, 0.12f, 0.12f);
+
+        public void Show(PlayerColor color, Vector3 worldPosition)
+        {
+            transform.position = worldPosition;
+            pieceRenderer.material.color = color == PlayerColor.White ? whiteColor : blackColor;
+        }
+    }
+}
