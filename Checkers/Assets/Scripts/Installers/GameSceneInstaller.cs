@@ -18,6 +18,7 @@ namespace Checkers.Installers
         [SerializeField] private HighlightView highlightView;
         [SerializeField] private CapturedPileView capturedPileView;
         [SerializeField] private ScoreView scoreView;
+        [SerializeField] private CameraView cameraView;
 
         public override void InstallBindings()
         {
@@ -73,6 +74,7 @@ namespace Checkers.Installers
             Container.Bind<HighlightView>().FromInstance(highlightView).AsSingle();
             Container.Bind<CapturedPileView>().FromInstance(capturedPileView).AsSingle();
             Container.Bind<ScoreView>().FromInstance(scoreView).AsSingle();
+            Container.Bind<CameraView>().FromInstance(cameraView).AsSingle();
         }
 
         private void InstallInput()

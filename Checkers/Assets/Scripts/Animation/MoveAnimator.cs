@@ -12,6 +12,7 @@ namespace Checkers.Animation
         private const float JumpSeconds = 0.35f;
         private const float JumpHeight = 0.15f;   // how high the arc goes above the board
         private const float FlySeconds = 0.4f;
+        private const float TurnSeconds = 1.6f;
 
         // Slides (plain step) or jumps (capture) from point to point. The task finishes when the last point is reached.
         public async UniTask Play(PieceView piece, IReadOnlyList<Vector3> points, bool jump)
@@ -35,6 +36,22 @@ namespace Checkers.Animation
             var arrived = new UniTaskCompletionSource();
             LeanTween.move(piece.gameObject, target, FlySeconds)
                 .setEaseInOutQuad()
+                .setOnComplete(() => arrived.TrySetResult());
+            return arrived.Task;
+        }
+
+        // The camera circles half way around the board centre, so the other player ends up at the bottom.
+        public UniTask TurnAround(Transform camera, Vector3 center)
+        {
+            var arrived = new UniTaskCompletionSource();
+            float turned = 0f;
+            LeanTween.value(camera.gameObject, 0f, 180f, TurnSeconds)
+                .setEaseInOutQuad()
+                .setOnUpdate((float angle) =>
+                {
+                    camera.RotateAround(center, Vector3.up, angle - turned);   // only the new part of the turn
+                    turned = angle;
+                })
                 .setOnComplete(() => arrived.TrySetResult());
             return arrived.Task;
         }

@@ -22,6 +22,9 @@ namespace Checkers.UI
             _camera = Camera.main;
         }
 
+        // The middle of the board in the world: the camera turns around this point.
+        public Vector3 Center => (ToWorld(new Position(0, 0)) + ToWorld(new Position(BoardModel.Size - 1, BoardModel.Size - 1))) / 2f;
+
         // Square -> world position.
         public Vector3 ToWorld(Position position)
         {
