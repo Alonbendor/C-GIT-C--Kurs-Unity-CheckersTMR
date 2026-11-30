@@ -20,6 +20,7 @@ namespace Checkers.Installers
         [SerializeField] private CapturedPileView capturedPileView;
         [SerializeField] private ScoreView scoreView;
         [SerializeField] private CameraView cameraView;
+        [SerializeField] private PauseView pauseView;
 
         public override void InstallBindings()
         {
@@ -76,6 +77,7 @@ namespace Checkers.Installers
             Container.Bind<CapturedPileView>().FromInstance(capturedPileView).AsSingle();
             Container.Bind<ScoreView>().FromInstance(scoreView).AsSingle();
             Container.Bind<CameraView>().FromInstance(cameraView).AsSingle();
+            Container.Bind<PauseView>().FromInstance(pauseView).AsSingle();
         }
 
         private void InstallInput()
@@ -87,6 +89,8 @@ namespace Checkers.Installers
         private void InstallPresenters()
         {
             Container.Bind<GameFlow>().AsSingle();
+            Container.Bind<GamePause>().AsSingle();
+            Container.BindInterfacesAndSelfTo<PausePresenter>().AsSingle();
             Container.Bind<BoardAnimationPresenter>().AsSingle();
             Container.BindInterfacesAndSelfTo<ScorePresenter>().AsSingle();
             Container.BindInterfacesAndSelfTo<TurnPresenter>().AsSingle();
