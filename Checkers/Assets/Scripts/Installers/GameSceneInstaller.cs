@@ -1,5 +1,6 @@
 using Checkers.Animation;
 using Checkers.Controls;
+using Checkers.Flow;
 using Checkers.Models;
 using Checkers.Presenter;
 using Checkers.Rules;
@@ -85,6 +86,7 @@ namespace Checkers.Installers
 
         private void InstallPresenters()
         {
+            Container.Bind<GameFlow>().AsSingle();
             Container.Bind<BoardAnimationPresenter>().AsSingle();
             Container.BindInterfacesAndSelfTo<ScorePresenter>().AsSingle();
             Container.BindInterfacesAndSelfTo<TurnPresenter>().AsSingle();

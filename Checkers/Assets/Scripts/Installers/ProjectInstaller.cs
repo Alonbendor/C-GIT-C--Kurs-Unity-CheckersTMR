@@ -1,3 +1,4 @@
+using Checkers.Flow;
 using Checkers.Models;
 using Checkers.Rules;
 using Zenject;
@@ -11,6 +12,7 @@ namespace Checkers.Installers
         {
             Container.Bind<PlayersModel>().AsSingle();
             Container.Bind<GameSession>().AsSingle();
+            Container.Bind<SceneLoader>().AsSingle();
         }
     }
 }

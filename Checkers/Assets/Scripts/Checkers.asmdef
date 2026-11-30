@@ -6,7 +6,8 @@
         "Unity.InputSystem",
         "UniTask",
         "LeanTween",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
