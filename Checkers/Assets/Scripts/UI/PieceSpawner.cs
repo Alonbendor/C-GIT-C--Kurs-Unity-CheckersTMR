@@ -29,7 +29,7 @@ namespace Checkers.UI
             SpawnAll();
         }
 
-        public void SpawnAll()
+        private void SpawnAll()
         {
             foreach (var (position, piece) in _board.GetPieces())
             {
@@ -38,15 +38,6 @@ namespace Checkers.UI
                 view.SetKing(piece.IsKing);
                 _views[position] = view;
             }
-        }
-
-        public void ReleaseAll()
-        {
-            foreach (PieceView view in _views.Values)
-            {
-                _pool.Release(view);
-            }
-            _views.Clear();
         }
 
         // BoardAnimationPresenter takes a piece off its square, lets it travel, and puts it on the new square.
