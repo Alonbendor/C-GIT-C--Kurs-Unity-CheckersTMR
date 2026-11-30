@@ -35,6 +35,7 @@ namespace Checkers.UI
             {
                 PieceView view = _pool.Get();
                 view.Show(piece.Color, _boardView.ToWorld(position));
+                view.SetKing(piece.IsKing);
                 _views[position] = view;
             }
         }
@@ -61,6 +62,7 @@ namespace Checkers.UI
             }
 
             view.MoveTo(_boardView.ToWorld(move.To));
+            view.SetKing(_board.GetPiece(move.To).IsKing);
             _views[move.To] = view;
         }
 
