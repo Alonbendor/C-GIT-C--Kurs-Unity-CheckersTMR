@@ -18,7 +18,7 @@ namespace Checkers.Tests
             _session = new GameSession(new PlayersModel());
 
             var reader = new BoardReader(_board);
-            var moveFinder = new MoveFinder(reader, new RegularPieceMoveGenerator(reader), new KingMoveGenerator(reader));
+            var moveFinder = new MoveFinder(reader, new List<IMoveGenerator> { new RegularPieceMoveGenerator(reader), new KingMoveGenerator(reader) });
 
             _service = new GameStateService(new List<IEndRule>
             {

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Checkers.Models;
 using Checkers.Rules;
 using NUnit.Framework;
@@ -14,7 +15,7 @@ namespace Checkers.Tests
         {
             _board = new BoardModel();
             var reader = new BoardReader(_board);
-            _finder = new MoveFinder(reader, new RegularPieceMoveGenerator(reader), new KingMoveGenerator(reader));
+            _finder = new MoveFinder(reader, new List<IMoveGenerator> { new RegularPieceMoveGenerator(reader), new KingMoveGenerator(reader) });
         }
 
         private void ClearBoard()

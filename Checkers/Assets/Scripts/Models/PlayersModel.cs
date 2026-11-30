@@ -5,10 +5,10 @@ namespace Checkers.Models
         public Player White { get; }
         public Player Black { get; }
 
-        public PlayersModel(string whiteName = "White", string blackName = "Black")
+        public PlayersModel()
         {
-            White = new Player(PlayerColor.White, whiteName);
-            Black = new Player(PlayerColor.Black, blackName);
+            White = new Player(PlayerColor.White, "White");
+            Black = new Player(PlayerColor.Black, "Black");
         }
 
         public Player GetByColor(PlayerColor color) => color == PlayerColor.White ? White : Black;

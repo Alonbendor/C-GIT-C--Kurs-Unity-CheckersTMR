@@ -1,0 +1,52 @@
+using Checkers.Models;
+using Checkers.Rules;
+using Zenject;
+
+namespace Checkers.Installers
+{
+    // Lives in the Game scene: everything here is created fresh each time the scene loads,
+    // so reloading the scene is a new game.
+    public class GameSceneInstaller : MonoInstaller
+    {
+        public override void InstallBindings()
+        {
+            InstallModels();
+            InstallMoveFinding();
+            InstallMoveApplying();
+            InstallEndRules();
+        }
+
+        private void InstallModels()
+        {
+            Container.Bind<BoardModel>().AsSingle();
+            Container.Bind<BoardReader>().AsSingle();
+        }
+
+        private void InstallMoveFinding()
+        {
+            Container.Bind<IMoveGenerator>().To<RegularPieceMoveGenerator>().AsSingle();
+            Container.Bind<IMoveGenerator>().To<KingMoveGenerator>().AsSingle();
+            Container.Bind<MoveFinder>().AsSingle();
+        }
+
+        // The order of these lines is the order the steps run in.
+        private void InstallMoveApplying()
+        {
+            Container.Bind<IMoveStep>().To<MovePieceStep>().AsSingle();
+            Container.Bind<IMoveStep>().To<RemoveCapturedStep>().AsSingle();
+            Container.Bind<IMoveStep>().To<PromotionStep>().AsSingle();
+            Container.Bind<IMoveStep>().To<ScoreStep>().AsSingle();
+            Container.Bind<IMoveStep>().To<SwitchTurnStep>().AsSingle();
+            Container.Bind<MoveApplier>().AsSingle();
+        }
+
+        // The order of these lines is the order the rules are asked in.
+        private void InstallEndRules()
+        {
+            Container.Bind<IEndRule>().To<ResignRule>().AsSingle();
+            Container.Bind<IEndRule>().To<NoPiecesRule>().AsSingle();
+            Container.Bind<IEndRule>().To<NoMovesRule>().AsSingle();
+            Container.Bind<GameStateService>().AsSingle();
+        }
+    }
+}

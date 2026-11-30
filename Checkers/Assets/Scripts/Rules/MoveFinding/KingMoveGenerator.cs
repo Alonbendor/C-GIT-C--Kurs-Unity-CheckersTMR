@@ -11,6 +11,8 @@ namespace Checkers.Rules
         {
         }
 
+        public override PieceType PieceType => PieceType.King;
+
         public override List<Move> GetMoves(Position from)
         {
             var moves = new List<Move>();
