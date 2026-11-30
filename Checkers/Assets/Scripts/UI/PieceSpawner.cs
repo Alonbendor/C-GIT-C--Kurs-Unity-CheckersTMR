@@ -48,6 +48,22 @@ namespace Checkers.UI
             _views.Clear();
         }
 
+        // Shows an applied move: the piece goes to its new square, captured pieces go back to the pool.
+        public void MovePiece(Move move)
+        {
+            PieceView view = _views[move.From];
+            _views.Remove(move.From);
+
+            foreach (Position captured in move.Captured)
+            {
+                _pool.Release(_views[captured]);
+                _views.Remove(captured);
+            }
+
+            view.MoveTo(_boardView.ToWorld(move.To));
+            _views[move.To] = view;
+        }
+
         private PieceView CreateView()
         {
             PieceView view = _factory.Create();

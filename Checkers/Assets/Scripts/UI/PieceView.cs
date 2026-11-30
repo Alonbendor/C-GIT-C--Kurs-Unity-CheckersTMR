@@ -15,5 +15,11 @@ namespace Checkers.UI
             transform.position = worldPosition;
             pieceRenderer.material.color = color == PlayerColor.White ? whiteColor : blackColor;
         }
+
+        // Stage 7: the piece just jumps. Stage 8 replaces this with SlideTo / JumpTo animations.
+        public void MoveTo(Vector3 worldPosition)
+        {
+            transform.position = worldPosition;
+        }
     }
 }
