@@ -38,6 +38,7 @@ namespace Checkers.Installers
             Container.Bind<IMoveGenerator>().To<RegularPieceMoveGenerator>().AsSingle();
             Container.Bind<IMoveGenerator>().To<KingMoveGenerator>().AsSingle();
             Container.Bind<MoveFinder>().AsSingle();
+            Container.Bind<MoveSelector>().AsSingle();
         }
 
         // The order of these lines is the order the steps run in.
@@ -71,6 +72,7 @@ namespace Checkers.Installers
         private void InstallInput()
         {
             Container.BindInterfacesAndSelfTo<InputReader>().AsSingle();
+            Container.BindInterfacesAndSelfTo<BoardInput>().AsSingle();
         }
 
         private void InstallPresenters()

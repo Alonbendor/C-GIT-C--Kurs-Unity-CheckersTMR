@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using Checkers.Controls;
 using Checkers.Models;
 using Checkers.Rules;
@@ -10,38 +8,30 @@ using Zenject;
 
 namespace Checkers.Presenter
 {
-    // The glue of a turn. It listens to the player (clicks), asks the rules what is legal,
-    // tells the views what to show. The rules and the views never talk to each other.
+    // The glue of a turn. It listens to the player (clicks), asks the MoveSelector what the click means,
+    // tells the views what to show and the rules what to apply. The rules and the views never talk to each other.
     public class TurnPresenter : IInitializable, IDisposable
     {
-        private readonly InputReader _input;
-        private readonly BoardView _boardView;
+        private readonly BoardInput _boardInput;
         private readonly HighlightView _highlight;
-        private readonly PieceSpawner _pieces;
-        private readonly MoveFinder _moveFinder;
+        private readonly MoveSelector _selector;
         private readonly MoveApplier _moveApplier;
         private readonly GameStateService _gameState;
         private readonly GameSession _session;
 
-        private List<Move> _legalMoves = new List<Move>();
-        private Position? _selected;
         private bool _gameOver;
 
         public TurnPresenter(
-            InputReader input,
-            BoardView boardView,
+            BoardInput boardInput,
             HighlightView highlight,
-            PieceSpawner pieces,
-            MoveFinder moveFinder,
+            MoveSelector selector,
             MoveApplier moveApplier,
             GameStateService gameState,
             GameSession session)
         {
-            _input = input;
-            _boardView = boardView;
+            _boardInput = boardInput;
             _highlight = highlight;
-            _pieces = pieces;
-            _moveFinder = moveFinder;
+            _selector = selector;
             _moveApplier = moveApplier;
             _gameState = gameState;
             _session = session;
@@ -49,80 +39,56 @@ namespace Checkers.Presenter
 
         public void Initialize()
         {
-            _input.Clicked += OnClicked;
+            _boardInput.SquareClicked += OnSquareClicked;
             _moveApplier.MoveApplied += OnMoveApplied;
             StartTurn();
         }
 
         public void Dispose()
         {
-            _input.Clicked -= OnClicked;
+            _boardInput.SquareClicked -= OnSquareClicked;
             _moveApplier.MoveApplied -= OnMoveApplied;
         }
 
-        // Start of a turn: ask the rules for the legal moves and light up the pieces that can move.
         private void StartTurn()
         {
-            _selected = null;
-            _legalMoves = _moveFinder.FindMoves();
-            ShowMovablePieces();
+            _selector.StartTurn();
+            Redraw();
         }
 
-        private void OnClicked(Vector2 screenPosition)
+        private void OnSquareClicked(Position square)
         {
-            Debug.Log($"[DEBUG] click at screen {screenPosition}");
-            if (_gameOver || !_boardView.TryGetSquare(screenPosition, out Position square))
+            if (_gameOver)
             {
-                Debug.Log("[DEBUG] click missed the board (or game over)");
                 return;
             }
-            Debug.Log($"[DEBUG] square {square}, selected {_selected}, legal moves from here: {_legalMoves.Count(m => m.From == square)}");
 
-            // A piece is selected and the click is on one of its targets: play that move.
-            if (_selected.HasValue)
+            Move picked = _selector.Click(square);
+            if (picked != null)
             {
-                Position from = _selected.Value;
-                Move chosen = _legalMoves.FirstOrDefault(move => move.From == from && move.To == square);
-                if (chosen != null)
-                {
-                    _moveApplier.Apply(chosen);
-                    return;
-                }
+                _moveApplier.Apply(picked);
+                return;
             }
 
-            // Otherwise: a click on a piece that can move selects it, anything else clears the selection.
-            if (_legalMoves.Any(move => move.From == square))
-            {
-                Select(square);
-            }
-            else
-            {
-                _selected = null;
-                ShowMovablePieces();
-            }
+            Redraw();
         }
 
-        private void Select(Position square)
-        {
-            _selected = square;
-            ShowMovablePieces();
-            _highlight.Show(new[] { square }, HighlightKind.Selected);
-            _highlight.Show(
-                _legalMoves.Where(move => move.From == square).Select(move => move.To),
-                HighlightKind.Target);
-        }
-
-        private void ShowMovablePieces()
+        // Draw what the selector says: movable pieces, the selected piece, and its targets.
+        private void Redraw()
         {
             _highlight.Clear();
-            _highlight.Show(_legalMoves.Select(move => move.From).Distinct(), HighlightKind.Movable);
+            _highlight.Show(_selector.GetMovablePieces(), HighlightKind.Movable);
+
+            if (_selector.Selected.HasValue)
+            {
+                _highlight.Show(new[] { _selector.Selected.Value }, HighlightKind.Selected);
+                _highlight.Show(_selector.GetTargets(), HighlightKind.Target);
+            }
         }
 
-        // The rules already changed the board. Now show it, then check whether the game ended.
+        // The rules already changed the board (and the piece views reacted on their own). Did the game end?
         private void OnMoveApplied(Move move)
         {
-            _pieces.MovePiece(move);
-
             GameStatus status = _gameState.Evaluate();
             if (status != GameStatus.Playing)
             {

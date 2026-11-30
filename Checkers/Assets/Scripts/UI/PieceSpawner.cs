@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Checkers.Models;
 using Checkers.Rules;
@@ -8,25 +9,33 @@ using Zenject;
 namespace Checkers.UI
 {
     // Creates the 24 piece views through a pool and puts them on their start squares.
-    public class PieceSpawner : IInitializable
+    public class PieceSpawner : IInitializable, IDisposable
     {
         private readonly BoardReader _board;
         private readonly BoardView _boardView;
         private readonly PieceViewFactory _factory;
+        private readonly MoveApplier _moveApplier;
         private readonly ObjectPool<PieceView> _pool;
         private readonly Dictionary<Position, PieceView> _views = new Dictionary<Position, PieceView>();
 
-        public PieceSpawner(BoardReader board, BoardView boardView, PieceViewFactory factory)
+        public PieceSpawner(BoardReader board, BoardView boardView, PieceViewFactory factory, MoveApplier moveApplier)
         {
             _board = board;
             _boardView = boardView;
             _factory = factory;
+            _moveApplier = moveApplier;
             _pool = new ObjectPool<PieceView>(CreateView, OnGet, OnRelease);
         }
 
         public void Initialize()
         {
             SpawnAll();
+            _moveApplier.MoveApplied += OnMoveApplied;
+        }
+
+        public void Dispose()
+        {
+            _moveApplier.MoveApplied -= OnMoveApplied;
         }
 
         public void SpawnAll()
@@ -49,8 +58,8 @@ namespace Checkers.UI
             _views.Clear();
         }
 
-        // Shows an applied move: the piece goes to its new square, captured pieces go back to the pool.
-        public void MovePiece(Move move)
+        // The rules applied a move: the piece goes to its new square, captured pieces go back to the pool.
+        private void OnMoveApplied(Move move)
         {
             PieceView view = _views[move.From];
             _views.Remove(move.From);
