@@ -13,6 +13,7 @@ namespace Checkers.UI
 
         public void Show(PlayerColor color, Vector3 worldPosition)
         {
+            LeanTween.cancel(gameObject);   // a pooled view must not keep an old tween
             transform.position = worldPosition;
             pieceRenderer.material.color = color == PlayerColor.White ? whiteColor : blackColor;
         }
@@ -22,7 +23,7 @@ namespace Checkers.UI
             crown.SetActive(isKing);
         }
 
-        // Stage 7: the piece just jumps. Stage 8 replaces this with SlideTo / JumpTo animations.
+        // Instant move, no animation (used until the animator takes over).
         public void MoveTo(Vector3 worldPosition)
         {
             transform.position = worldPosition;

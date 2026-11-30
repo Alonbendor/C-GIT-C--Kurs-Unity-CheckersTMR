@@ -3,6 +3,7 @@ using Checkers.Controls;
 using Checkers.Models;
 using Checkers.Rules;
 using Checkers.UI;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using Zenject;
 
@@ -18,8 +19,10 @@ namespace Checkers.Presenter
         private readonly MoveApplier _moveApplier;
         private readonly GameStateService _gameState;
         private readonly GameSession _session;
+        private readonly BoardAnimationPresenter _boardAnimation;
 
         private bool _gameOver;
+        private bool _animating;
 
         public TurnPresenter(
             BoardInput boardInput,
@@ -27,7 +30,8 @@ namespace Checkers.Presenter
             MoveSelector selector,
             MoveApplier moveApplier,
             GameStateService gameState,
-            GameSession session)
+            GameSession session,
+            BoardAnimationPresenter boardAnimation)
         {
             _boardInput = boardInput;
             _highlight = highlight;
@@ -35,19 +39,18 @@ namespace Checkers.Presenter
             _moveApplier = moveApplier;
             _gameState = gameState;
             _session = session;
+            _boardAnimation = boardAnimation;
         }
 
         public void Initialize()
         {
             _boardInput.SquareClicked += OnSquareClicked;
-            _moveApplier.MoveApplied += OnMoveApplied;
             StartTurn();
         }
 
         public void Dispose()
         {
             _boardInput.SquareClicked -= OnSquareClicked;
-            _moveApplier.MoveApplied -= OnMoveApplied;
         }
 
         private void StartTurn()
@@ -58,7 +61,7 @@ namespace Checkers.Presenter
 
         private void OnSquareClicked(Position square)
         {
-            if (_gameOver)
+            if (_gameOver || _animating)
             {
                 return;
             }
@@ -66,7 +69,7 @@ namespace Checkers.Presenter
             Move picked = _selector.Click(square);
             if (picked != null)
             {
-                _moveApplier.Apply(picked);
+                PlayMove(picked).Forget();
                 return;
             }
 
@@ -86,8 +89,21 @@ namespace Checkers.Presenter
             }
         }
 
-        // The rules already changed the board (and the piece views reacted on their own). Did the game end?
-        private void OnMoveApplied(Move move)
+        // Apply the move in the rules, let the views play it, and only then look at what comes next.
+        private async UniTaskVoid PlayMove(Move move)
+        {
+            _animating = true;
+            _highlight.Clear();
+
+            _moveApplier.Apply(move);
+            await _boardAnimation.PlayMove(move);
+
+            _animating = false;
+            AfterMove();
+        }
+
+        // The animation ended. Did the game end?
+        private void AfterMove()
         {
             GameStatus status = _gameState.Evaluate();
             if (status != GameStatus.Playing)
