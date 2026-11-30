@@ -10,9 +10,6 @@ namespace Checkers.Presenter
     // The Start scene: takes the typed names, saves them in the session and starts the game.
     public class StartPresenter : IInitializable, IDisposable
     {
-        private const string DefaultWhiteName = "White";
-        private const string DefaultBlackName = "Black";
-
         private readonly StartView _view;
         private readonly GameSession _session;
         private readonly SceneLoader _sceneLoader;
@@ -29,8 +26,8 @@ namespace Checkers.Presenter
             // Only a name someone really typed goes into the box. For a default name the box stays empty,
             // so the grey placeholder ("White name") is visible and disappears when the player types.
             _view.ShowNames(
-                CustomNameOrEmpty(_session.GetPlayerName(PlayerColor.White), DefaultWhiteName),
-                CustomNameOrEmpty(_session.GetPlayerName(PlayerColor.Black), DefaultBlackName));
+                CustomNameOrEmpty(_session.GetPlayerName(PlayerColor.White), PlayersModel.DefaultWhiteName),
+                CustomNameOrEmpty(_session.GetPlayerName(PlayerColor.Black), PlayersModel.DefaultBlackName));
             _view.StartClicked += OnStartClicked;
         }
 
@@ -41,7 +38,7 @@ namespace Checkers.Presenter
 
         private void OnStartClicked(string whiteName, string blackName)
         {
-            _session.SetNames(NameOrDefault(whiteName, DefaultWhiteName), NameOrDefault(blackName, DefaultBlackName));
+            _session.SetNames(NameOrDefault(whiteName, PlayersModel.DefaultWhiteName), NameOrDefault(blackName, PlayersModel.DefaultBlackName));
             _session.Reset();
             _sceneLoader.Load(SceneName.Game);
         }
