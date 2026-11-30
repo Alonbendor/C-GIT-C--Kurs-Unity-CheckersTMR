@@ -29,6 +29,8 @@ namespace Checkers.Rules
             Board = board;
         }
 
+        public abstract PieceType PieceType { get; }
+
         public abstract List<Move> GetMoves(Position from);
 
         // True when the square is on the board and nobody stands on it.

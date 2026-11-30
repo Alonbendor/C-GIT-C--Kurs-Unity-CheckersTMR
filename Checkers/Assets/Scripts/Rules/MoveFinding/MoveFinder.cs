@@ -13,14 +13,10 @@ namespace Checkers.Rules
         private readonly Dictionary<PieceType, IMoveGenerator> _generators;
         private readonly List<Func<List<Move>, List<Move>>> _moveRules;
 
-        public MoveFinder(BoardReader board, RegularPieceMoveGenerator manGenerator, KingMoveGenerator kingGenerator)
+        public MoveFinder(BoardReader board, List<IMoveGenerator> generators)
         {
             _board = board;
-            _generators = new Dictionary<PieceType, IMoveGenerator>
-            {
-                { PieceType.Man, manGenerator },
-                { PieceType.King, kingGenerator }
-            };
+            _generators = generators.ToDictionary(generator => generator.PieceType);
 
             // The rules run in this order. A new rule = one new method and one new line here.
             _moveRules = new List<Func<List<Move>, List<Move>>>
